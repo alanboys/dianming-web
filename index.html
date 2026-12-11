@@ -235,7 +235,7 @@ $('form').onsubmit=async e=>{e.preventDefault();$('save').disabled=true;try{if(a
 function classInfo(g){
 let list=data.students.filter(s=>s.group===g)
 let saved=data.schedules?.find(t=>t.group===g)
-let info={group:g,slots:timetable(g),conflicts:[]}
+let info={group:g,slots:timetable(g),nextStart:saved?.nextStart||'',conflicts:[]}
 for(let key of ['teacher','stage','term','lesson']){
 let values=[...new Set(list.map(s=>String(s[key]||'').trim()).filter(Boolean))]
 if(saved?.[key]==null&&values.length>1)info.conflicts.push({teacher:'老师',stage:'阶段',term:'总课次',lesson:'当前课次'}[key]+'：'+values.join('、'))
@@ -249,7 +249,7 @@ return '总人数 '+list.length+'　 在学人数 '+list.filter(s=>s.status==='�
 }
 function description(g){
 let t=classInfo(g)
-return '阶段：'+(t.stage||'未设置')+'　当前'+(t.lesson?'第 '+t.lesson+' 次':'课次未设置')+' / 共 '+t.term+' 次　'+counts(g)
+return '阶段：'+(t.stage||'未设置')+'　当前'+(t.lesson?'第 '+t.lesson+' 次':'课次未设置')+' / 共 '+t.term+' 次　'+counts(g)+'　下期开始日期：'+(t.nextStart?t.nextStart.replace('-','年').replace('-','月')+'日':'未设置')
 }
 function times(g){return timetable(g).map(([d,a,b])=>d?d+' '+a+'–'+b:'待定').join('　 · 　')}
 $('settings').onclick=()=>{
@@ -263,7 +263,7 @@ el(b,'p',description(g));el(b,'div',times(g))
 }
 el($('fields'),'button','＋ 新建班级','primary',()=>group())
 }
-function group(old=''){modal(old?'班级设置':'新建班级','<label>班级名称<input id=group required maxlength=40 placeholder="例如：一年级一班"></label><div id=numbers></div><div class=pair><label>任课老师<input id=teacher maxlength=60></label><label>当前阶段<input id=stage maxlength=60></label><label>每期总课次<input id=term type=number min=1 required></label><label>当前第几次课<input id=lesson type=number min=1></label></div>',()=>{
+function group(old=''){modal(old?'班级设置':'新建班级','<label>班级名称<input id=group required maxlength=40 placeholder="例如：一年级一班"></label><div id=numbers></div><div class=pair><label>任课老师<input id=teacher maxlength=60></label><label>当前阶段<input id=stage maxlength=60></label><label>每期总课次<input id=term type=number min=1 required></label><label>当前第几次课<input id=lesson type=number min=1></label></div><label>下期开始日期<input id=nextStart type=date min=0001-01-01 max=9999-12-31></label>',()=>{
 let c=$('group').value.trim();if(!c||c!==old&&data.classes.includes(c))return alert('请输入非空且不重复的班名。')
 let slots=readSlots()
 if(slots.some(([day,start,end])=>(day||start||end)&&(!day||!start||!end||start>=end)))return alert('请填写完整的星期和起止时间，结束时间要晚于开始时间。')
@@ -271,9 +271,9 @@ if(slots[0][0]&&slots[0][0]===slots[1][0]&&slots[0][1]<slots[1][2]&&slots[1][1]<
 if(+$('lesson').value>+$('term').value)return alert('当前课次不能大于每期总课次。')
 let resetTerm=old&&$('newTerm').checked
 if(resetTerm&&!confirm('确认开启新一期？班级课次和未续费学生的已用课时将清零。已续费学员保留个人余额。'))return false
-if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm&&s.creditLimit==null?0:s.usedLessons}:s)})){current=c;return true}
+if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,nextStart:$('nextStart').value,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm&&s.creditLimit==null?0:s.usedLessons}:s)})){current=c;return true}
 });$('group').value=old
-let info=classInfo(old)
+let info=classInfo(old);$('nextStart').value=info.nextStart
 $('numbers').textContent=counts(old)
 if(info.conflicts.length)el($('numbers'),'p','原资料有不同记录，请核对后统一设置。'+info.conflicts.join('；'))
 for(let k of ['teacher','stage','term','lesson'])$(k).value=info[k]
