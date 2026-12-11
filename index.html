@@ -60,7 +60,7 @@ body:has(#weekly:not([hidden])){background:#edf3f8}
 @media print{body:has(#weekly:not([hidden])) :is(header,footer,.weekTools){display:none}#weekly{print-color-adjust:exact}.weekDay{grid-template-columns:54px 1fr;break-inside:avoid;gap:8px;padding-top:8px}.weekCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.weekCard{font-size:9pt;padding:5px;line-height:1.3}.weekCard h3,.dayName,.weekCard small{font-size:9pt}.weekTitle h1{font-size:15pt}}
 .weekTeacher{color:var(--ink);font-weight:600;margin-bottom:5px;font-size:.94em}.weekHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.teacherName{margin-left:auto;font-weight:bold}.weekTime{width:100%;font-size:.88em;white-space:pre-line}.dayName{font-size:15px;line-height:1.4;padding:10px 5px;text-wrap:balance}@media(max-width:650px){.dayName{font-size:14px;padding:6px 8px}}@media print{.dayName{font-size:9pt;padding:6px 10px}}</style>
 <header><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#485cdb"/><path d="M7 10Q13 8 19 12Q25 8 31 10V27Q25 25 19 29Q13 25 7 27ZM19 12V29" fill="none" stroke="white" stroke-width="2"/></svg>班级名册<small id=cloud>尚未连接</small><button id=retry hidden>重试同步</button><button id=logout hidden>退出</button></header>
-<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接班级名册</h1><p>使用仅限 alanboys/dianming-data 的 GitHub 精细权限令牌。只需开启 Contents 读写权限。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://github.com/settings/personal-access-tokens/new?name=Classbook&target_name=alanboys&contents=write" target="_blank" rel="noreferrer">在 GitHub 创建令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
+<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接班级名册</h1><p>使用仅限 alanboys/dianming-data 的 GitHub 精细权限令牌。只需开启 Contents 读写权限。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://github.com/settings/personal-access-tokens/new?name=Classbook&target_name=alanboys&contents=write" target="_blank" rel="noreferrer">在 GitHub 创建令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button id=uploadData>上传数据</button><button id=downloadData>下载数据</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
 <input type=search id=search placeholder="搜索中文姓名或英文名" aria-label="搜索学生">
 <nav id=tabs></nav><div class=row><div id=count></div><select id=filter aria-label="按人员状态筛选"><option value="">全部状态</option><option>在学</option><option>过期</option><option>退班</option><option>未设置</option></select><div id=manage></div></div><section id=grid></section>
 </section>
@@ -267,7 +267,7 @@ $('pic').onchange=async e=>{let f=e.target.files[0];if(!f)return;$('save').disab
 $('create').onclick=()=>group();$('add').onclick=()=>student();$('filter').onchange=render;$('search').oninput=render
 $('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='班级名册-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('restore').onclick=()=>$('file').click()
-$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let d=JSON.parse(await f.text());if(!Array.isArray(d.classes)||!d.classes.every(c=>typeof c==='string'&&c.trim())||new Set(d.classes).size!==d.classes.length||!Array.isArray(d.students)||!d.students.every(s=>typeof s.name==='string'&&(s.name.trim()||s.en)&&typeof s.en==='string'&&d.classes.includes(s.group)&&typeof s.photo==='string'&&(!s.photo||s.photo.startsWith('data:image/jpeg;base64,'))))throw Error();if(confirm((sha?'将用备份覆盖云端数据：':'将首次同步到私有仓库：')+' '+d.classes.length+' 个班级、'+d.students.length+' 名学生，继续吗？')&&persist(d)){migrateClasses();$('back').onclick();current='';$('filter').value='';$('search').value='';render()}}catch{alert('备份文件格式错误。')}}
+$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{let d=JSON.parse(await f.text());if(!Array.isArray(d.classes)||!d.classes.every(c=>typeof c==='string'&&c.trim())||new Set(d.classes).size!==d.classes.length||!Array.isArray(d.students)||!d.students.every(s=>typeof s.name==='string'&&(s.name.trim()||s.en)&&typeof s.en==='string'&&d.classes.includes(s.group)&&typeof s.photo==='string'&&(!s.photo||s.photo.startsWith('data:image/jpeg;base64,'))))throw Error();if(dirty||conflict||busy)return alert('正在同步或有待处理的修改，请稍后再试。');if(confirm((sha?'将用备份覆盖云端数据：':'将首次同步到私有仓库：')+' '+d.classes.length+' 个班级、'+d.students.length+' 名学生，继续吗？')&&persist(d)){migrateClasses();$('back').onclick();current='';$('filter').value='';$('search').value='';render()}}catch{alert('备份文件格式错误。')}}
 function zipFiles(files){
 let parts=[],dir=[],offset=0,size=0
 function pack(...nums){let a=[];for(let n of nums)a.push(n&255,n>>>8&255);return a}
@@ -521,5 +521,29 @@ let prior=savedLogin(),resumeAt=prior?.at||0
 if(prior){$('token').value=prior.token;prior=null;$('connect').requestSubmit()}
 window.addEventListener('beforeunload',e=>{if(dirty&&!expired){e.preventDefault();e.returnValue=''}})
 window.addEventListener('focus',()=>{if(connected&&!dirty)sync()})
+
+$('downloadData').onclick=async()=>{
+let name='班级名册-'+new Date().toISOString().slice(0,10)+'.json'
+try{
+let handle=window.showSaveFilePicker?await window.showSaveFilePicker({suggestedName:name,types:[{description:'班级名册备份',accept:{'application/json':['.json']}}]}):null
+let value=data
+
+if(dirty||conflict||!checkIdle())return alert('有未同步修改，请先导出本地备份并处理同步。')
+let cloud=await readCloud()
+if(!cloud.sha)return alert('云端尚无数据，请先上传。')
+value=cloud.value||data
+
+let blob=new Blob([JSON.stringify(value)],{type:'application/json'})
+if(handle){let writer=await handle.createWritable();await writer.write(blob);await writer.close();alert('已保存到所选位置。')}
+else{
+if(!confirm('当前浏览器不支持直接选择文件夹。可在浏览器下载设置中开启“下载前询问保存位置”，或使用 Edge、Chrome。继续下载吗？'))return
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+}catch(e){if(e.name!=='AbortError')alert('下载失败：'+e.message)}
+}
+$('uploadData').onclick=()=>{
+if(dirty||conflict)return alert('请先处理未同步的修改。')
+$('file').click()
+}
 </script></html>
 
