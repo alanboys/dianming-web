@@ -234,18 +234,24 @@ let slots=readSlots()
 if(slots.some(([day,start,end])=>(day||start||end)&&(!day||!start||!end||start>=end)))return alert('请填写完整的星期和起止时间，结束时间要晚于开始时间。')
 if(slots[0][0]&&slots[0][0]===slots[1][0]&&slots[0][1]<slots[1][2]&&slots[1][1]<slots[0][2])return alert('两次上课时间不能重叠。')
 if(+$('lesson').value>+$('term').value)return alert('当前课次不能大于每期总课次。')
-if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c}:s)})){current=c;return true}
+let resetTerm=old&&$('newTerm').checked
+if(resetTerm&&!confirm('确认开启新一期？全班学生的已用课时和班级课次都将清零。'))return false
+if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm?0:s.usedLessons}:s)})){current=c;return true}
 });$('group').value=old
 let info=classInfo(old)
 $('numbers').textContent=counts(old)
 if(info.conflicts.length)el($('numbers'),'p','原资料有不同记录，请核对后统一设置。'+info.conflicts.join('；'))
 for(let k of ['teacher','stage','term','lesson'])$(k).value=info[k]
 let readSlots=setupSchedule(old)
+if(old){
+let reset=el($('fields'),'label','开启新一期（清零班级课次及全班已用课时，保留考勤记录）')
+let box=el(reset,'input','');box.type='checkbox';box.id='newTerm';box.style.width='auto'
+}
 }
 function student(s){if(!data.classes.length)return group()
 let photo=s?.photo||''
 modal(s?'个人详情':'添加学生','<div class=bio><div class=avatarTools><button id=choosePic type=button aria-label="选择或更换头像" title="选择或更换头像"><span id=preview></span><span class=plus>＋</span></button><input hidden id=pic type=file accept="image/*"><button type=button class=link id=clear>移除头像</button></div><div class=pair><label>中文姓名<input id=cn maxlength=50></label><label>英文名（选填）<input id=en maxlength=80></label><label>所属班级<select id=grade></select></label><label>任课老师<input id=teacher readonly placeholder="未设置"></label></div></div><div class=pair><label>学习状态<select id=status><option>在学</option><option>过期</option><option>退班</option><option value="">未设置</option></select></label></div><div class=pair><label>英文名中文译音<input id=reading maxlength=50 placeholder="选填，默认自动匹配"></label><label>小名<input id=nickname maxlength=40></label><label>联系方式<input id=phone type=tel maxlength=40></label></div><section id=schedule></section>',()=>{
-let v={reading:$('reading').value.trim(),nickname:$('nickname').value.trim(),phone:$('phone').value.trim(),id:s?.id||crypto.randomUUID(),name:$('cn').value.trim(),en:$('en').value.trim(),group:$('grade').value,status:$('status').value,photo}
+let v={usedLessons:s?.usedLessons||0,reading:$('reading').value.trim(),nickname:$('nickname').value.trim(),phone:$('phone').value.trim(),id:s?.id||crypto.randomUUID(),name:$('cn').value.trim(),en:$('en').value.trim(),group:$('grade').value,status:$('status').value,photo}
 if(!v.name&&!v.en)return alert('请填写中文名或英文名。')
 
 if(persist({...data,students:s?data.students.map(x=>x===s?v:x):[v,...data.students]})){if(!s){$('filter').value='';current=v.group;}return true}
@@ -259,6 +265,7 @@ $('teacher').value=info.teacher
 let panel=$('schedule');panel.replaceChildren()
 el(panel,'h3','班级信息 · 只读')
 el(panel,'p',description(g))
+el(panel,'strong',balanceText(s,info.term))
 el(panel,'div',times(g))
 }
 $('grade').onchange=syncClass;syncClass()
@@ -370,6 +377,24 @@ return !!day && day.length===10 && day<=updateDayLimit() && day===$('day').value
 }
 $('day').onfocus=$('day').onpointerdown=updateDayLimit
 $('day').oninput=showRoll
+function balanceText(s,total){
+let used=s?.usedLessons||0
+return '个人已用 '+used+' 次 · 剩余 '+Math.max(0,Number(total)-used)+' 次'
+}
+function confirmLesson(record){
+if(!record||record.confirmed||!data.rolls.includes(record))return null
+let g=record.group,info=classInfo(g),total=Number(info.term)
+let normal=new Set(record.entries.filter(e=>e.mark==='正常').map(e=>e.id))
+let lesson=Math.min(total,Number(info.lesson||0)+1)
+let charged=[]
+let students=data.students.map(s=>{
+if(s.group!==g||!s.id||!normal.has(s.id)||(s.usedLessons||0)>=total)return s
+charged.push(s.id)
+return {...s,usedLessons:(s.usedLessons||0)+1}
+})
+let schedules=[...(data.schedules||[]).filter(t=>t.group!==g),{...info,lesson}]
+return {...data,students,schedules,rolls:data.rolls.map(r=>r===record?{...r,confirmed:true,charged,lesson}:r)}
+}
 function showRoll(){
 let group=$('room').value,date=$('day').value,sheet=$('sheet')
 sheet.replaceChildren();$('finish').replaceChildren()
@@ -393,7 +418,7 @@ let title=el(row,'strong',[s.name,s.en].filter(Boolean).join(' / '))
 let detail=el(title,'small','')
 let choices=el(row,'div','','choices')
 let entry=entries.find(e=>e.id===s.id)
-detail.textContent=(s.status||'未设置')+' · '+(entry?.mark||'未点名')
+detail.textContent=(s.status||'未设置')+' · '+(entry?.mark||'未点名')+' · '+balanceText(s,classInfo(group).term)
 function change(mark){
 if(!valid()||Boolean(mark)===Boolean(entry))return
 let next=entries.filter(e=>e.id!==s.id)
@@ -417,8 +442,8 @@ else if(people.length){
 let submitRoll=el($('finish'),'button',missing?'还剩 '+missing+' 人未点名':'确认点名','primary',()=>{
 if(missing||!valid())return
 let names=marks.slice(1).map(m=>m+'：'+(entries.filter(e=>e.mark===m).map(e=>[e.name,e.en].filter(Boolean).join(' / ')).join('、')||'无'))
-if(!confirm([group+'  '+date,stats,...names,'确认后将锁定本次点名，不能再修改。确定提交吗？'].join('\n'))||!valid())return
-if(persist({...data,rolls:rolls.map(r=>r===record?{...r,confirmed:true}:r)}))showRoll()
+if(!confirm([group+'  '+date,stats,...names,'确认后班级课次增加 1 次（不超过总课次）。仅正常签到的学生扣 1 次，剩余为 0 时不再扣。请假、没到不扣。确认后记录将锁定，确定提交吗？'].join('\n'))||!valid())return
+let next=confirmLesson(record);if(next&&persist(next))showRoll()
 })
 submitRoll.disabled=!!missing
 }
