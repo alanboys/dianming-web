@@ -210,8 +210,8 @@ return [0,1].map(j=>!week[j]?['','','']:['周'+week[j],...(i===4?['09:30','11:30
 }
 function setupSchedule(g){
 let panel=el($('fields'),'section','');panel.id='schedule'
-el(panel,'h3','班级固定课表 · 每周两次')
-el(panel,'p','保存后，同班所有学生共用此课表。时间未定可将该行留空。')
+el(panel,'h3','班级固定课表 · 每周一至两次')
+el(panel,'p','保存后，同班所有学生共用此课表。每周一次的班级，第二行选“待定”，导出时只列已排课的星期。')
 let controls=[0,1].map(i=>{
 let row=el(panel,'div','','slot')
 return ['星期','开始时间','结束时间'].map((title,j)=>{
@@ -333,7 +333,7 @@ parts.push(header,body);dir.push(entry);size+=entry.length;offset+=header.length
 return new Blob([...parts,...dir,new Uint8Array([...long(0x06054b50),...pack(0,0,dir.length,dir.length),...long(size),...long(offset),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
 }
 function monthLogs(g,month){
-let weekdays=timetable(g).filter(t=>t[0]).map(t=>'日一二三四五六'.indexOf(t[0][1]))
+let weekdays=timetable(g).filter(t=>/^周[一二三四五六日]$/.test(t[0])).map(t=>'日一二三四五六'.indexOf(t[0][1]))
 let dates=new Map()
 for(let i=1;i<=31;i++){
 let date=month+'-'+String(i).padStart(2,'0'),d=new Date(date+'T00:00:00Z')
@@ -355,6 +355,7 @@ merges.push('A'+rows.length+':'+col(width)+rows.length)
 band('新生社区.双语绘本阅读考勤表',1,27)
 band(month.slice(0,4)+'年'+Number(month.slice(5))+'月考勤/日期',3,19)
 for(let {g,logs} of blocks){
+let width=8+logs.length
 let people=new Map(data.students.filter(s=>s.group===g).map(s=>[s.id,s]))
 let days=logs.map(r=>new Map(r.entries.map(e=>{if(!people.has(e.id))people.set(e.id,e);return [e.id,e.mark]})))
 let idx=['一班','二班','三班','四班','五班','六班','七班'].indexOf(g)
@@ -363,7 +364,7 @@ let top=rows.length+1
 for(let j of [1,2,3,4,5,width-2,width-1,width])merges.push(col(j)+top+':'+col(j)+(top+1))
 let dates=logs.map(r=>r.date.slice(5).split('-').map(Number).join('.'))
 let styles=Array.from({length:width},(_,i)=>i<5||i>=width-3?7:8)
-line(['序号','姓名','英文名','小名','联系方式',...dates.map((_,i)=>'第'+(i+1)+'次'),...Array(width-8-days.length).fill(''),...marks],styles,20)
+line(['序号','姓名','英文名','小名','联系方式',...dates.map((_,i)=>'第'+(i+1)+'次'),...marks],styles,20)
 line(['','','','','',...dates],styles.map(v=>v===8?10:7),18)
 let totals=Array(width).fill(0),n=0
 for(let [id,p] of people){
@@ -371,15 +372,15 @@ let values=days.map(d=>d.get(id)||'')
 let counts=marks.map(m=>values.filter(v=>v===m).length)
 values.forEach((v,i)=>{if(v==='正常')totals[i+5]++})
 counts.forEach((v,i)=>totals[width-3+i]+=v)
-line([++n,p.name,p.en,p.nickname||'',p.phone||'',...values.map(v=>({'正常':'√','请假':'请','没到':'缺'}[v]||'')),...Array(width-8-days.length).fill(''),...counts],Array.from({length:width},(_,i)=>i<5?12:13))
+line([++n,p.name,p.en,p.nickname||'',p.phone||'',...values.map(v=>({'正常':'√','请假':'请','没到':'缺'}[v]||'')),...counts],Array.from({length:width},(_,i)=>i<5?12:13))
 }
-line(['小计','','','','',...days.map((d,i)=>d.size?totals[5+i]:""),...Array(width-8-days.length).fill(''),...totals.slice(-3)],Array(width).fill(8),20)
+line(['小计','','','','',...days.map((d,i)=>d.size?totals[5+i]:""),...totals.slice(-3)],Array(width).fill(8),20)
 }
 band('√ 正常    请 请假    缺 没到    空白 未点名或无记录    日期下方小计为实到人数，课次按当月固定排课日期排序。',12,24)
 let ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
 let links=(type,path)=>'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/'+type+'" Target="'+path+'"/></Relationships>'
 let esc=s=>String(s||'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-let body=rows.map(({values,styles,height},i)=>'<row r="'+(i+1)+'" ht="'+height+'" customHeight="1">'+Array.from({length:width},(_,j)=>{
+let body=rows.map(({values,styles,height},i)=>'<row r="'+(i+1)+'" ht="'+height+'" customHeight="1">'+Array.from({length:styles.length===1?width:styles.length},(_,j)=>{
 let v=values[j],tag='<c r="'+col(j+1)+(i+1)+'" s="'+(styles[j]??styles[0])+'"'
 return typeof v==='number'?tag+'><v>'+v+'</v></c>':tag+' t="inlineStr"><is><t>'+esc(v)+'</t></is></c>'
 }).join('')+'</row>').join('')
