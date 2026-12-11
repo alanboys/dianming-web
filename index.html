@@ -58,9 +58,9 @@ body:has(#weekly:not([hidden])){background:#edf3f8}
 .noClass{color:#536980;line-height:42px;background:#edf3f8}
 @media(max-width:650px){.weekDay{grid-template-columns:48px minmax(0,1fr);gap:8px;padding-left:7px}.dayName{font-size:14px}#weekRows{margin-left:4px}.weekDay:before{width:70px}.weekTitle{padding:14px}.weekTools{gap:5px}.weekTools>*{font-size:13px;padding:8px}}
 @media print{body:has(#weekly:not([hidden])) :is(header,footer,.weekTools){display:none}#weekly{print-color-adjust:exact}.weekDay{grid-template-columns:54px 1fr;break-inside:avoid;gap:8px;padding-top:8px}.weekCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.weekCard{font-size:9pt;padding:5px;line-height:1.3}.weekCard h3,.dayName,.weekCard small{font-size:9pt}.weekTitle h1{font-size:15pt}}
-.weekTeacher{color:var(--ink);font-weight:600;margin-bottom:5px;font-size:.94em}.weekHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.teacherName{margin-left:auto;font-weight:bold}.weekTime{width:100%;font-size:.88em;white-space:pre-line}.dayName{font-size:15px;line-height:1.4;padding:10px 5px;text-wrap:balance}@media(max-width:650px){.dayName{font-size:14px;padding:6px 8px}}@media print{.dayName{font-size:9pt;padding:6px 10px}}</style>
+.weekTeacher{color:var(--ink);font-weight:600;margin-bottom:5px;font-size:.94em}.weekHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.teacherName{margin-left:auto;font-weight:bold}.weekTime{width:100%;font-size:.88em;white-space:pre-line}.dayName{font-size:15px;line-height:1.4;padding:10px 5px;text-wrap:balance}@media(max-width:650px){.dayName{font-size:14px;padding:6px 8px}}@media print{.dayName{font-size:9pt;padding:6px 10px}}#renewRows{background:white;border-radius:16px}#renewRows .rollrow{flex-wrap:wrap}#renewRows label{margin:0}</style>
 <header><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#485cdb"/><path d="M7 10Q13 8 19 12Q25 8 31 10V27Q25 25 19 29Q13 25 7 27ZM19 12V29" fill="none" stroke="white" stroke-width="2"/></svg>班级名册<small id=cloud>尚未连接</small><button id=retry hidden>重试同步</button><button id=logout hidden>退出</button></header>
-<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接班级名册</h1><p>使用仅限 alanboys/dianming-data 的 GitHub 精细权限令牌。只需开启 Contents 读写权限。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://github.com/settings/personal-access-tokens/new?name=Classbook&target_name=alanboys&contents=write" target="_blank" rel="noreferrer">在 GitHub 创建令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
+<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接班级名册</h1><p>使用仅限 alanboys/dianming-data 的 GitHub 精细权限令牌。只需开启 Contents 读写权限。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://github.com/settings/personal-access-tokens/new?name=Classbook&target_name=alanboys&contents=write" target="_blank" rel="noreferrer">在 GitHub 创建令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=renewPage><div class=row><h1>续费列表</h1><button id=closeRenew>返回学生管理</button></div><p>显示剩余 2 次及以下的学员，不含退班。续费后在原有余课上追加，过期学员恢复在学。</p><div id=renewRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=renewals>续费列表</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
 <input type=search id=search placeholder="搜索中文姓名或英文名" aria-label="搜索学生">
 <nav id=tabs></nav><div class=row><div id=count></div><select id=filter aria-label="按人员状态筛选"><option value="">全部状态</option><option>在学</option><option>过期</option><option>退班</option><option>未设置</option></select><div id=manage></div></div><section id=grid></section>
 </section>
@@ -132,7 +132,42 @@ $('openWeek').onclick=()=>{drawWeek();$('directory').hidden=true;$('weekly').hid
 $('scope').onchange=drawWeek
 $('printWeek').onclick=()=>window.print()
 $('exitWeek').onclick=()=>{$('weekly').hidden=true;$('directory').hidden=false;render()}
+function remaining(s,total){
+return Math.max(0,Number(s?.creditLimit??total)-Number(s?.usedLessons||0))
+}
+function dueStudents(){
+return data.students.filter(s=>s.status!=='退班'&&remaining(s,classInfo(s.group).term)<=2)
+}
+function extendCredit(s,count){
+let before=remaining(s,classInfo(s.group).term)
+return {...s,status:'在学',creditLimit:Number(s.usedLessons||0)+before+count,renewalHistory:[...(s.renewalHistory||[]),{date:new Date().toISOString(),count,before,after:before+count}]}
+}
+function drawRenewals(){
+let list=dueStudents()
+$('renewals').textContent='续费列表（'+list.length+'）'
+if($('renewPage').hidden)return
+let rows=$('renewRows');rows.replaceChildren()
+if(!list.length)el(rows,'div','暂无需要续费的学员','empty')
+for(let s of list){
+let term=Number(classInfo(s.group).term),left=remaining(s,term)
+let row=el(rows,'div','','rollrow')
+portrait(row,s)
+let title=el(row,'strong',[s.name,s.en].filter(Boolean).join(' / '))
+el(title,'small',s.group+' · '+s.status+' · 剩余 '+left+' 次')
+let label=el(row,'label','追加课次')
+let input=el(label,'input','');input.type='number';input.min=1;input.max=9999;input.value=term;input.style.width='110px'
+el(row,'button','确认续费','primary',()=>{
+let n=Number(input.value)
+if(!Number.isInteger(n)||n<1||n>9999)return alert('请填写 1 至 9999 之间的整数。')
+if(!data.students.includes(s)||!confirm('确认已收到 '+(s.name||s.en)+' 的续费？追加 '+n+' 次，余课由 '+left+' 次增加到 '+(left+n)+' 次。'))return
+if(persist({...data,students:data.students.map(v=>v===s?extendCredit(v,n):v)}))render()
+})
+}
+}
+$('renewals').onclick=()=>{$('directory').hidden=true;$('renewPage').hidden=false;drawRenewals()}
+$('closeRenew').onclick=()=>{$('renewPage').hidden=true;$('directory').hidden=false;render()}
 function render(){
+drawRenewals()
 if(!$('weekly').hidden)drawWeek()
 let {classes,students}=data,q=$('search').value.trim().toLowerCase()
 for(let id of ['tabs','grid','manage'])$(id).replaceChildren()
@@ -235,8 +270,8 @@ if(slots.some(([day,start,end])=>(day||start||end)&&(!day||!start||!end||start>=
 if(slots[0][0]&&slots[0][0]===slots[1][0]&&slots[0][1]<slots[1][2]&&slots[1][1]<slots[0][2])return alert('两次上课时间不能重叠。')
 if(+$('lesson').value>+$('term').value)return alert('当前课次不能大于每期总课次。')
 let resetTerm=old&&$('newTerm').checked
-if(resetTerm&&!confirm('确认开启新一期？全班学生的已用课时和班级课次都将清零。'))return false
-if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm?0:s.usedLessons}:s)})){current=c;return true}
+if(resetTerm&&!confirm('确认开启新一期？班级课次和未续费学生的已用课时将清零。已续费学员保留个人余额。'))return false
+if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm&&s.creditLimit==null?0:s.usedLessons}:s)})){current=c;return true}
 });$('group').value=old
 let info=classInfo(old)
 $('numbers').textContent=counts(old)
@@ -244,14 +279,14 @@ if(info.conflicts.length)el($('numbers'),'p','原资料有不同记录，请核�
 for(let k of ['teacher','stage','term','lesson'])$(k).value=info[k]
 let readSlots=setupSchedule(old)
 if(old){
-let reset=el($('fields'),'label','开启新一期（清零班级课次及全班已用课时，保留考勤记录）')
+let reset=el($('fields'),'label','开启新一期（重置班级课次及未续费学员的已用课时，保留已续费余额和考勤）')
 let box=el(reset,'input','');box.type='checkbox';box.id='newTerm';box.style.width='auto'
 }
 }
 function student(s){if(!data.classes.length)return group()
 let photo=s?.photo||''
 modal(s?'个人详情':'添加学生','<div class=bio><div class=avatarTools><button id=choosePic type=button aria-label="选择或更换头像" title="选择或更换头像"><span id=preview></span><span class=plus>＋</span></button><input hidden id=pic type=file accept="image/*"><button type=button class=link id=clear>移除头像</button></div><div class=pair><label>中文姓名<input id=cn maxlength=50></label><label>英文名（选填）<input id=en maxlength=80></label><label>所属班级<select id=grade></select></label><label>任课老师<input id=teacher readonly placeholder="未设置"></label></div></div><div class=pair><label>学习状态<select id=status><option>在学</option><option>过期</option><option>退班</option><option value="">未设置</option></select></label></div><div class=pair><label>英文名中文译音<input id=reading maxlength=50 placeholder="选填，默认自动匹配"></label><label>小名<input id=nickname maxlength=40></label><label>联系方式<input id=phone type=tel maxlength=40></label></div><section id=schedule></section>',()=>{
-let v={usedLessons:s?.usedLessons||0,reading:$('reading').value.trim(),nickname:$('nickname').value.trim(),phone:$('phone').value.trim(),id:s?.id||crypto.randomUUID(),name:$('cn').value.trim(),en:$('en').value.trim(),group:$('grade').value,status:$('status').value,photo}
+let v={creditLimit:s?.creditLimit,renewalHistory:s?.renewalHistory,usedLessons:s?.usedLessons||0,reading:$('reading').value.trim(),nickname:$('nickname').value.trim(),phone:$('phone').value.trim(),id:s?.id||crypto.randomUUID(),name:$('cn').value.trim(),en:$('en').value.trim(),group:$('grade').value,status:$('status').value,photo}
 if(!v.name&&!v.en)return alert('请填写中文名或英文名。')
 
 if(persist({...data,students:s?data.students.map(x=>x===s?v:x):[v,...data.students]})){if(!s){$('filter').value='';current=v.group;}return true}
@@ -266,6 +301,7 @@ let panel=$('schedule');panel.replaceChildren()
 el(panel,'h3','班级信息 · 只读')
 el(panel,'p',description(g))
 el(panel,'strong',balanceText(s,info.term))
+for(let r of [...(s?.renewalHistory||[])].reverse())el(panel,'p',new Date(r.date).toLocaleDateString('zh-CN')+' 续费 +'+r.count+' 次 · 续费后剩余 '+r.after+' 次')
 el(panel,'div',times(g))
 }
 $('grade').onchange=syncClass;syncClass()
@@ -404,7 +440,7 @@ $('day').onfocus=$('day').onpointerdown=updateDayLimit
 $('day').oninput=showRoll
 function balanceText(s,total){
 let used=s?.usedLessons||0
-return '个人已用 '+used+' 次 · 剩余 '+Math.max(0,Number(total)-used)+' 次'
+return '个人已用 '+used+' 次 · 剩余 '+remaining(s,total)+' 次'
 }
 function confirmLesson(record){
 if(!record||record.confirmed||!data.rolls.includes(record))return null
@@ -413,7 +449,7 @@ let normal=new Set(record.entries.filter(e=>e.mark==='正常').map(e=>e.id))
 let lesson=Math.min(total,Number(info.lesson||0)+1)
 let charged=[]
 let students=data.students.map(s=>{
-if(s.group!==g||!s.id||!normal.has(s.id)||(s.usedLessons||0)>=total)return s
+if(s.group!==g||!s.id||!normal.has(s.id)||remaining(s,total)<=0)return s
 charged.push(s.id)
 return {...s,usedLessons:(s.usedLessons||0)+1}
 })
