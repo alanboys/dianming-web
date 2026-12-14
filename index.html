@@ -235,7 +235,7 @@ $('form').onsubmit=async e=>{e.preventDefault();$('save').disabled=true;try{if(a
 function classInfo(g){
 let list=data.students.filter(s=>s.group===g)
 let saved=data.schedules?.find(t=>t.group===g)
-let info={group:g,slots:timetable(g),nextStart:saved?.nextStart||'',conflicts:[]}
+let info={group:g,slots:timetable(g),periods:saved?.periods||[],start:saved?.start||'',nextStart:saved?.nextStart||'',conflicts:[]}
 for(let key of ['teacher','stage','term','lesson']){
 let values=[...new Set(list.map(s=>String(s[key]||'').trim()).filter(Boolean))]
 if(saved?.[key]==null&&values.length>1)info.conflicts.push({teacher:'老师',stage:'阶段',term:'总课次',lesson:'当前课次'}[key]+'：'+values.join('、'))
@@ -263,17 +263,23 @@ el(b,'p',description(g));el(b,'div',times(g))
 }
 el($('fields'),'button','＋ 新建班级','primary',()=>group())
 }
-function group(old=''){modal(old?'班级设置':'新建班级','<label>班级名称<input id=group required maxlength=40 placeholder="例如：一年级一班"></label><div id=numbers></div><div class=pair><label>任课老师<input id=teacher maxlength=60></label><label>当前阶段<input id=stage maxlength=60></label><label>每期总课次<input id=term type=number min=1 required></label><label>当前第几次课<input id=lesson type=number min=1></label></div><label>下期开始日期<input id=nextStart type=date min=0001-01-01 max=9999-12-31></label>',()=>{
+function group(old=''){modal(old?'班级设置':'新建班级','<label>班级名称<input id=group required maxlength=40 placeholder="例如：一年级一班"></label><div id=numbers></div><div class=pair><label>任课老师<input id=teacher maxlength=60></label><label>当前阶段<input id=stage maxlength=60></label><label>每期总课次<input id=term type=number min=1 required></label><label>当前第几次课<input id=lesson type=number min=1></label></div><label>本期开始日期<input id=termStart type=date></label><label>下期开始日期<input id=nextStart type=date min=0001-01-01 max=9999-12-31></label>',()=>{
 let c=$('group').value.trim();if(!c||c!==old&&data.classes.includes(c))return alert('请输入非空且不重复的班名。')
 let slots=readSlots()
 if(slots.some(([day,start,end])=>(day||start||end)&&(!day||!start||!end||start>=end)))return alert('请填写完整的星期和起止时间，结束时间要晚于开始时间。')
 if(slots[0][0]&&slots[0][0]===slots[1][0]&&slots[0][1]<slots[1][2]&&slots[1][1]<slots[0][2])return alert('两次上课时间不能重叠。')
 if(+$('lesson').value>+$('term').value)return alert('当前课次不能大于每期总课次。')
 let resetTerm=old&&$('newTerm').checked
+let previous=classInfo(old),start=$('termStart').value,periods=[...previous.periods]
+if(resetTerm){
+start=$('nextStart').value||start
+if(!start||(previous.start&&start<=previous.start))return alert('请设置晚于本期开始日的下期开始日期。')
+periods.push({start:previous.start,end:start,stage:previous.stage||'第'+(periods.length+1)+'阶段'})
+}
 if(resetTerm&&!confirm('确认开启新一期？班级课次和未续费学生的已用课时将清零。已续费学员保留个人余额。'))return false
-if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,nextStart:$('nextStart').value,teacher:$('teacher').value.trim(),stage:$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm&&s.creditLimit==null?0:s.usedLessons}:s)})){current=c;return true}
+if(persist({...data,schedules:[...(data.schedules||[]).filter(t=>t.group!==old),{group:c,slots,start,periods,nextStart:resetTerm?'':$('nextStart').value,teacher:$('teacher').value.trim(),stage:resetTerm?'第'+(periods.length+1)+'阶段':$('stage').value.trim(),term:+$('term').value,lesson:resetTerm?'':$('lesson').value}],rolls:(data.rolls||[]).map(r=>r.group===old?{...r,group:c}:r),classes:old?data.classes.map(v=>v===old?c:v):[...data.classes,c],students:data.students.map(s=>s.group===old?{...s,group:c,usedLessons:resetTerm&&s.creditLimit==null?0:s.usedLessons}:s)})){current=c;return true}
 });$('group').value=old
-let info=classInfo(old);$('nextStart').value=info.nextStart
+let info=classInfo(old);$('nextStart').value=info.nextStart;$('termStart').value=info.start
 $('numbers').textContent=counts(old)
 if(info.conflicts.length)el($('numbers'),'p','原资料有不同记录，请核对后统一设置。'+info.conflicts.join('；'))
 for(let k of ['teacher','stage','term','lesson'])$(k).value=info[k]
@@ -364,7 +370,7 @@ let top=rows.length+1
 for(let j of [1,2,3,4,5,width-2,width-1,width])merges.push(col(j)+top+':'+col(j)+(top+1))
 let dates=logs.map(r=>r.date.slice(5).split('-').map(Number).join('.'))
 let styles=Array.from({length:width},(_,i)=>i<5||i>=width-3?7:8)
-line(['序号','姓名','英文名','小名','联系方式',...dates.map((_,i)=>'第'+(i+1)+'次'),...marks],styles,20)
+line(['序号','姓名','英文名','小名','联系方式',...logs.map(r=>{let phase=stageForDate(g,r.date);return (r.stage||phase.label)+(r.lesson?' 第'+r.lesson+'次':'')}),...marks],styles,20)
 line(['','','','','',...dates],styles.map(v=>v===8?10:7),18)
 let totals=Array(width).fill(0),n=0
 for(let [id,p] of people){
@@ -443,9 +449,20 @@ function balanceText(s,total){
 let used=s?.usedLessons||0
 return '个人已用 '+used+' 次 · 剩余 '+remaining(s,total)+' 次'
 }
+function stageForDate(g,date){
+let info=classInfo(g)
+let start=info.start||(data.rolls||[]).filter(r=>r.group===g&&r.confirmed&&r.lesson===1).map(r=>r.date).sort().at(-1)
+if(start&&date<start){
+let period=info.periods.find(p=>(!p.start||date>=p.start)&&date<p.end)
+return {historical:true,label:period?.stage||'上一阶段'}
+}
+return {historical:false,label:info.stage||'第'+(info.periods.length+1)+'阶段'}
+}
 function confirmLesson(record){
 if(!record||record.confirmed||!data.rolls.includes(record))return null
 let g=record.group,info=classInfo(g),total=Number(info.term)
+let phase=stageForDate(g,record.date)
+if(phase.historical)return {...data,rolls:data.rolls.map(r=>r===record?{...r,confirmed:true,charged:[],stage:phase.label}:r)}
 let normal=new Set(record.entries.filter(e=>e.mark==='正常').map(e=>e.id))
 let lesson=Math.min(total,Number(info.lesson||0)+1)
 let charged=[]
@@ -454,8 +471,8 @@ if(s.group!==g||!s.id||!normal.has(s.id)||remaining(s,total)<=0)return s
 charged.push(s.id)
 return {...s,usedLessons:(s.usedLessons||0)+1}
 })
-let schedules=[...(data.schedules||[]).filter(t=>t.group!==g),{...info,lesson}]
-return {...data,students,schedules,rolls:data.rolls.map(r=>r===record?{...r,confirmed:true,charged,lesson}:r)}
+let schedules=[...(data.schedules||[]).filter(t=>t.group!==g),{...info,start:info.start||(lesson===1?record.date:''),lesson}]
+return {...data,students,schedules,rolls:data.rolls.map(r=>r===record?{...r,confirmed:true,charged,lesson,stage:phase.label}:r)}
 }
 function showRoll(){
 let group=$('room').value,date=$('day').value,sheet=$('sheet')
@@ -464,6 +481,7 @@ if(date&&!allowedDay(date)){$('totals').textContent='只能选择今天或之前
 if(!date){$('totals').textContent='请选择上课日期';return}
 let rolls=data.rolls||[],record=rolls.find(r=>r.group===group&&r.date===date)
 let people=data.students.filter(s=>s.group===group)
+let phase=stageForDate(group,date)
 let entries=record?.entries||[]
 if(record?.confirmed)people=entries.map(e=>({...data.students.find(s=>s.id===e.id),...e}))
 function valid(){
@@ -498,13 +516,13 @@ if(entry&&!record.confirmed)el(choices,'button','撤销','link',()=>{if(confirm(
 }
 let missing=people.filter(s=>!entries.some(e=>e.id===s.id&&marks.includes(e.mark))).length
 let stats=['共 '+people.length+' 人',...marks.map(m=>m+' '+entries.filter(e=>e.mark===m).length),'未点名 '+missing].join('　 ')
-$('totals').textContent=(record?.confirmed?'已确认 · ':'')+stats
+$('totals').textContent=(record?.stage||phase.label)+' · '+(record?.confirmed?'已确认 · ':'')+stats
 if(record?.confirmed)el($('finish'),'strong','本次点名已确认，记录已锁定')
 else if(people.length){
 let submitRoll=el($('finish'),'button',missing?'还剩 '+missing+' 人未点名':'确认点名','primary',()=>{
 if(missing||!valid())return
 let names=marks.slice(1).map(m=>m+'：'+(entries.filter(e=>e.mark===m).map(e=>[e.name,e.en].filter(Boolean).join(' / ')).join('、')||'无'))
-if(!confirm([group+'  '+date,stats,...names,'确认后班级课次增加 1 次（不超过总课次）。仅正常签到的学生扣 1 次，剩余为 0 时不再扣。请假、没到不扣。确认后记录将锁定，确定提交吗？'].join('\n'))||!valid())return
+if(!confirm([group+'  '+date,stats,...names,phase.historical?'这次补点归入'+phase.label+'，不扣本期课时。':'确认后班级课次增加 1 次（不超过总课次）。仅正常签到的学生扣 1 次，剩余为 0 时不再扣。请假、没到不扣。确认后记录将锁定，确定提交吗？'].join('\n'))||!valid())return
 let next=confirmLesson(record);if(next&&persist(next))showRoll()
 })
 submitRoll.disabled=!!missing
