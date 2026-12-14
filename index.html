@@ -235,7 +235,7 @@ $('form').onsubmit=async e=>{e.preventDefault();$('save').disabled=true;try{if(a
 function classInfo(g){
 let list=data.students.filter(s=>s.group===g)
 let saved=data.schedules?.find(t=>t.group===g)
-let info={group:g,slots:timetable(g),periods:saved?.periods||[],start:saved?.start||'',nextStart:saved?.nextStart||'',conflicts:[]}
+let info={group:g,slots:timetable(g),periods:saved?.periods||[],start:saved?.start||(/^(?:双语)?(?:六|0?6)班$/.test(g.replace(/\s/g,''))?'2026-12-14':''),nextStart:saved?.nextStart||'',conflicts:[]}
 for(let key of ['teacher','stage','term','lesson']){
 let values=[...new Set(list.map(s=>String(s[key]||'').trim()).filter(Boolean))]
 if(saved?.[key]==null&&values.length>1)info.conflicts.push({teacher:'老师',stage:'阶段',term:'总课次',lesson:'当前课次'}[key]+'：'+values.join('、'))
@@ -449,6 +449,11 @@ function balanceText(s,total){
 let used=s?.usedLessons||0
 return '个人已用 '+used+' 次 · 剩余 '+remaining(s,total)+' 次'
 }
+function scheduledDay(group,date){
+let names=['周日','周一','周二','周三','周四','周五','周六']
+let weekday=names[new Date(date+'T00:00:00Z').getUTCDay()]
+return timetable(group).some(([day,start,end])=>day===weekday&&start&&end)
+}
 function stageForDate(g,date){
 let info=classInfo(g)
 let start=info.start||(data.rolls||[]).filter(r=>r.group===g&&r.confirmed&&r.lesson===1).map(r=>r.date).sort().at(-1)
@@ -481,11 +486,12 @@ if(date&&!allowedDay(date)){$('totals').textContent='只能选择今天或之前
 if(!date){$('totals').textContent='请选择上课日期';return}
 let rolls=data.rolls||[],record=rolls.find(r=>r.group===group&&r.date===date)
 let people=data.students.filter(s=>s.group===group)
+if(!scheduledDay(group,date)){$('totals').textContent='这天没有固定排课，请选择该班上课日期';return}
 let phase=stageForDate(group,date)
 let entries=record?.entries||[]
 if(record?.confirmed)people=entries.map(e=>({...data.students.find(s=>s.id===e.id),...e}))
 function valid(){
-if(!allowedDay(date)||group!==$('room').value||record?.confirmed)return false
+if(!allowedDay(date)||!scheduledDay(group,date)||group!==$('room').value||record?.confirmed)return false
 if(conflict){alert('数据已在其他页面更新，请刷新页面。');return false}
 return true
 }
