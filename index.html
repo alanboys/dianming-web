@@ -90,6 +90,15 @@ let en=(s.en||'').trim()
 let cn=s.reading?.trim()||nameReadings[en.toLowerCase().replace(/\s+/g,'_')]
 return en&&typeof cn==='string'?en+'（'+cn+'）':en
 }
+function compareStudentStatus(a,b){
+  const rank = status => {
+    if(status==='在学')return 0
+    if(status==='过期')return 1
+    if(status==='退课'||status==='退班')return 2
+    return 3
+  }
+  return rank(a.status)-rank(b.status)
+}
 function drawWeek(){
 let days=['周一周四','周二周四','周三周五','周六','周日']
 let colors=['#265e78','#1e7069','#505a91','#53657a','#895f40']
@@ -121,7 +130,7 @@ el(heading,'span',classInfo(g).teacher||'老师未设置','teacherName')
 let same=new Set(times.map(t=>t[1]+t[2])).size===1
 el(heading,'div',!times.length?'时间待定':same?times[0][1]+'–'+times[0][2]:times.map(([d,a,b])=>d+' '+a+'–'+b).join('　'),'weekTime')
 if(!list.length)el(card,'div','暂无学生')
-for(let s of list){
+for(let s of list.sort(compareStudentStatus)){
 let line=el(card,'div',[s.name,weekEnglish(s)].filter(Boolean).join(' / '))
 if(s.status!=='在学')el(line,'small',s.status||'未设置')
 }
@@ -148,7 +157,7 @@ $('renewals').textContent='续费列表（'+list.length+'）'
 if($('renewPage').hidden)return
 let rows=$('renewRows');rows.replaceChildren()
 if(!list.length)el(rows,'div','暂无需要续费的学员','empty')
-for(let s of list){
+for(let s of list.sort(compareStudentStatus)){
 let term=Number(classInfo(s.group).term),left=remaining(s,term)
 let row=el(rows,'div','','rollrow')
 portrait(row,s)
@@ -183,7 +192,7 @@ if(list.length){
 let head=el($('grid'),'div','','columns')
 for(let text of ['头像','姓名 / 英文名','班级','学习状态',''])el(head,'span',text)
 }
-for(let s of list){
+for(let s of list.sort(compareStudentStatus)){
 let row=el($('grid'),'button','','person',()=>student(s))
 portrait(row,s)
 let names=el(row,'span','')
@@ -373,7 +382,7 @@ let styles=Array.from({length:width},(_,i)=>i<5||i>=width-3?7:8)
 line(['序号','姓名','英文名','小名','联系方式',...logs.map(r=>{let phase=stageForDate(g,r.date);return (r.stage||phase.label)+(r.lesson?' 第'+r.lesson+'次':'')}),...marks],styles,20)
 line(['','','','','',...dates],styles.map(v=>v===8?10:7),18)
 let totals=Array(width).fill(0),n=0
-for(let [id,p] of people){
+for(let [id,p] of [...people].sort((a,b)=>compareStudentStatus(a[1],b[1]))){
 let values=days.map(d=>d.get(id)||'')
 let counts=marks.map(m=>values.filter(v=>v===m).length)
 values.forEach((v,i)=>{if(v==='正常')totals[i+5]++})
@@ -497,7 +506,7 @@ return true
 }
 for(let e of entries)if(!people.some(s=>s.id===e.id))people.push({...e,status:'历史记录'})
 
-for(let s of people){
+for(let s of people.sort(compareStudentStatus)){
 let row=el(sheet,'div','','rollrow')
 portrait(row,s)
 let title=el(row,'strong',[s.name,s.en].filter(Boolean).join(' / '))
