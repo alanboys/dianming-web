@@ -60,7 +60,7 @@ body:has(#weekly:not([hidden])){background:#edf3f8}
 @media print{body:has(#weekly:not([hidden])) :is(header,footer,.weekTools){display:none}#weekly{print-color-adjust:exact}.weekDay{grid-template-columns:54px 1fr;break-inside:avoid;gap:8px;padding-top:8px}.weekCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.weekCard{font-size:9pt;padding:5px;line-height:1.3}.weekCard h3,.dayName,.weekCard small{font-size:9pt}.weekTitle h1{font-size:15pt}}
 .weekTeacher{color:var(--ink);font-weight:600;margin-bottom:5px;font-size:.94em}.weekHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.teacherName{margin-left:auto;font-weight:bold}.weekTime{width:100%;font-size:.88em;white-space:pre-line}.dayName{font-size:15px;line-height:1.4;padding:10px 5px;text-wrap:balance}@media(max-width:650px){.dayName{font-size:14px;padding:6px 8px}}@media print{.dayName{font-size:9pt;padding:6px 10px}}#renewRows{background:white;border-radius:16px}#renewRows .rollrow{flex-wrap:wrap}#renewRows label{margin:0}</style>
 <header><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#485cdb"/><path d="M7 10Q13 8 19 12Q25 8 31 10V27Q25 25 19 29Q13 25 7 27ZM19 12V29" fill="none" stroke="white" stroke-width="2"/></svg>班级名册<small id=cloud>尚未连接</small><button id=retry hidden>重试同步</button><button id=logout hidden>退出</button></header>
-<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接班级名册</h1><p>使用仅限 alanboys/dianming-data 的 GitHub 精细权限令牌。只需开启 Contents 读写权限。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://github.com/settings/personal-access-tokens/new?name=Classbook&target_name=alanboys&contents=write" target="_blank" rel="noreferrer">在 GitHub 创建令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=renewPage><div class=row><h1>续费列表</h1><button id=closeRenew>返回学生管理</button></div><p>显示剩余 2 次及以下的学员，不含退班。续费后在原有余课上追加，过期学员恢复在学。</p><div id=renewRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=renewals>续费列表</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
+<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接 Gitee 班级名册</h1><p>使用有权读写 alan_qiankun/ClassDotName 的 Gitee 私人令牌。当前标签页刷新后保持连接，退出或连续两小时无操作后需重新连接。请在可信电脑上使用。</p><a href="https://gitee.com/profile/personal_access_tokens" target="_blank" rel="noreferrer">在 Gitee 创建私人令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=renewPage><div class=row><h1>续费列表</h1><button id=closeRenew>返回学生管理</button></div><p>显示剩余 2 次及以下的学员，不含退班。续费后在原有余课上追加，过期学员恢复在学。</p><div id=renewRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=renewals>续费列表</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
 <input type=search id=search placeholder="搜索中文姓名或英文名" aria-label="搜索学生">
 <nav id=tabs></nav><div class=row><div id=count></div><select id=filter aria-label="按人员状态筛选"><option value="">全部状态</option><option>在学</option><option>过期</option><option>退班</option><option>未设置</option></select><div id=manage></div></div><section id=grid></section>
 </section>
@@ -541,7 +541,7 @@ $('back').onclick=()=>{$('attendance').hidden=true;$('directory').hidden=false;r
 
 
 
-const sessionKey='dianming-web:session',limit=7200000
+const sessionKey='classdotname:gitee:session',limit=7200000
 let last=0,expired=false
 function savedLogin(){
 try{let v=JSON.parse(sessionStorage.getItem(sessionKey));if(v&&v.at<=Date.now()&&Date.now()-v.at<limit)return v;sessionStorage.removeItem(sessionKey)}catch{}
@@ -571,21 +571,39 @@ document.addEventListener('visibilitychange',checkIdle)
 window.addEventListener('pageshow',checkIdle)
 $('importLocal').onclick=()=>{if(!sha&&!dirty)$('file').click()}
 let token='',sha='',dirty=false,busy=false,conflict=false,connected=false
-const repo='https://api.github.com/repos/alanboys/dianming-data',path=repo+'/contents/classbook.json'
-async function api(url,opts={},raw=false){
-let r=await fetch(url,{...opts,cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','Content-Type':'application/json'}})
-if(expired)throw Error('会话已结束');if(!r.ok)throw Object.assign(Error('GitHub '+r.status),{status:r.status})
-return r.json()
+const repo='https://gitee.com/api/v5/repos/alan_qiankun/ClassDotName'
+const path=repo+'/contents/classbook.json'
+async function api(url,opts={}){
+  const headers={Authorization:'Bearer '+token,Accept:'application/json'}
+  if(opts.body)headers['Content-Type']='application/json'
+  const response=await fetch(url,{...opts,headers,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'})
+  if(expired)throw Error('会话已结束')
+  if(!response.ok){
+    const messages={401:'Gitee 令牌无效或已过期',403:'请检查令牌的仓库权限',404:'请检查私有仓库和名册访问权限',429:'请求过于频繁，请稍后重试'}
+    throw Object.assign(Error(messages[response.status]||'Gitee '+response.status),{status:response.status})
+  }
+  return response.json()
 }
 async function readCloud(){
-let info=await api(repo)
-if(!info.private)throw Error('同步仓库必须为私有')
-let file
-try{file=await api(path)}catch(e){if(e.status===404&&!sha)return {sha:'',value:{classes:[],students:[],schedules:[]}};throw e}
-if(file.sha===sha)return {sha}
-let value=file.content?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content),c=>c.charCodeAt(0)))):await api(repo+'/git/blobs/'+file.sha,{},true)
-if(!Array.isArray(value.classes)||!Array.isArray(value.students))throw Error('数据格式无效')
-return {sha:file.sha,value}
+  const info=await api(repo)
+  if(info.private!==true)throw Error('名册仓库必须为私有')
+  const file=await api(path+'?ref=master')
+  if(!file.sha)throw Error('未取得名册版本')
+  if(file.sha===sha)return {sha}
+  const blob=file.content?file:await api(repo+'/git/blobs/'+encodeURIComponent(file.sha))
+  const bytes=Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0))
+  const value=JSON.parse(new TextDecoder().decode(bytes))
+  if(!Array.isArray(value.classes)||!Array.isArray(value.students))throw Error('名册格式无效')
+  return {sha:file.sha,value}
+}
+async function writeCloud(content,version){
+  if(!version)throw Error('请先读取名册')
+  const info=await api(repo)
+  if(info.private!==true)throw Error('名册仓库必须为私有')
+  const body=JSON.stringify({branch:'master',message:'Update classbook',content,sha:version})
+  const result=await api(path,{method:'PUT',body})
+  if(!result.content?.sha)throw Error('未取得保存版本，请重新连接核对')
+  return result
 }
 function persist(next){
 if(!connected||conflict){alert('请先备份并重新连接');return false}
@@ -611,8 +629,7 @@ while(dirty){
 $('cloud').textContent='同步中，请勿关闭'
 let snapshot=JSON.stringify(data),bytes=new TextEncoder().encode(snapshot),bin=''
 for(let i=0;i<bytes.length;i+=16384)bin+=String.fromCharCode(...bytes.subarray(i,i+16384))
-if(!(await api(repo)).private)throw Error('仓库非私有')
-let res=await api(path,{method:'PUT',body:JSON.stringify({message:'Update classbook',content:btoa(bin),sha:sha||undefined})})
+let res=await writeCloud(btoa(bin),sha)
 sha=res.content.sha;$('migration').hidden=true;dirty=JSON.stringify(data)!==snapshot
 }
 $('retry').hidden=true;$('cloud').textContent=sha?'已同步':'云端为空，请恢复本地备份'
@@ -624,7 +641,7 @@ else{$('cloud').textContent=(dirty?'未保存，请备份并重试 ':'连接失�
 $('connect').onsubmit=async e=>{
 e.preventDefault();token=$('token').value.trim();$('token').value='';$('go').disabled=true
 try{
-if(!token.startsWith('github_pat_'))throw Error('请使用精细权限令牌')
+if(!token||/^(github_|gh[pousr]_)/i.test(token))throw Error('请输入 Gitee 私人令牌')
 let r=await readCloud();data=r.value;sha=r.sha;connected=true;if(resumeAt){last=resumeAt;resumeAt=0;if(!checkIdle())return}else remember();$('migration').hidden=!!sha
 $('login').hidden=true;document.querySelector('main').hidden=false;$('logout').hidden=false
 $('cloud').textContent=sha?'已同步':'云端为空，请导入本地备份'
