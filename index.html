@@ -60,7 +60,7 @@ body:has(#weekly:not([hidden])){background:#edf3f8}
 @media print{body:has(#weekly:not([hidden])) :is(header,footer,.weekTools){display:none}#weekly{print-color-adjust:exact}.weekDay{grid-template-columns:54px 1fr;break-inside:avoid;gap:8px;padding-top:8px}.weekCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.weekCard{font-size:9pt;padding:5px;line-height:1.3}.weekCard h3,.dayName,.weekCard small{font-size:9pt}.weekTitle h1{font-size:15pt}}
 .weekTeacher{color:var(--ink);font-weight:600;margin-bottom:5px;font-size:.94em}.weekHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.teacherName{margin-left:auto;font-weight:bold}.weekTime{width:100%;font-size:.88em;white-space:pre-line}.dayName{font-size:15px;line-height:1.4;padding:10px 5px;text-wrap:balance}@media(max-width:650px){.dayName{font-size:14px;padding:6px 8px}}@media print{.dayName{font-size:9pt;padding:6px 10px}}#renewRows{background:white;border-radius:16px}#renewRows .rollrow{flex-wrap:wrap}#renewRows label{margin:0}</style>
 <header><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#485cdb"/><path d="M7 10Q13 8 19 12Q25 8 31 10V27Q25 25 19 29Q13 25 7 27ZM19 12V29" fill="none" stroke="white" stroke-width="2"/></svg>班级名册<small id=cloud>尚未连接</small><button id=retry hidden>重试同步</button><button id=logout hidden>退出</button></header>
-<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接 Gitee 班级名册</h1><p>使用有权读写 alan_qiankun/ClassDotName 的 Gitee 私人令牌。仅在个人电脑上勾选记住令牌。手动退出会清除本机保存的令牌。</p><a href="https://gitee.com/profile/personal_access_tokens" target="_blank" rel="noreferrer">在 Gitee 创建私人令牌</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><label style="display:flex;align-items:center;gap:8px"><input type=checkbox id=keepToken style="width:auto;margin:0">记住令牌，下次自动登录</label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=exportPage hidden><div class=row><h1>导出签到表</h1><button id=closeExport>返回课堂点名</button></div><div class=row><label>选择月份<input id=exportMonth type=month></label></div><h3>选择班级（可多选）</h3><div id=exportGroups class=row></div><div class=row><button id=selectAllExport>全选</button><button id=clearAllExport>清空</button><span id=exportSelectionCount></span></div><p>可自由组合班级，选中的班级会合并到同一份签到表。节假日自动跳过，课次和日期按排课计算。</p><div class=actions><button class=primary id=generateExport>生成签到表</button></div></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=renewPage><div class=row><h1>续费列表</h1><button id=closeRenew>返回学生管理</button></div><p>显示剩余 2 次及以下的学员（退班除外）；退课学员也会列入续费，续费后恢复在学。</p><div id=renewRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=renewals>续费列表</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
+<section id=login style="max-width:540px;margin:8vh auto;background:white;padding:28px;border-radius:18px"><h1>连接 GitHub 班级名册</h1><p>使用有权读写 alanboys/dianming-data 的 GitHub Personal Access Token。令牌需具有该私有仓库的 Contents 读写权限。仅在个人电脑上勾选记住令牌。手动退出会清除本机保存的令牌。</p><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noreferrer">创建 GitHub Personal Access Token</a><form id=connect><label>访问令牌<input type=password autocomplete=off required id=token></label><label style="display:flex;align-items:center;gap:8px"><input type=checkbox id=keepToken style="width:auto;margin:0">记住令牌，下次自动登录</label><button class=primary id=go>连接并同步</button></form><p id=notice></p></section><main hidden><section id=migration hidden style="background:#e8efff;padding:20px;border-radius:14px;margin-bottom:20px"><h3>从本地版迁移数据</h3><p>请在原电脑、原浏览器打开本地版，点击页面底部的“导出备份”。然后在这里选择刚导出的 JSON 文件，确认后等待顶部显示“已同步”。</p><button class=primary id=importLocal>选择本地名册备份</button></section><section id=exportPage hidden><div class=row><h1>导出签到表</h1><button id=closeExport>返回课堂点名</button></div><div class=row><label>选择月份<input id=exportMonth type=month></label></div><h3>选择班级（可多选）</h3><div id=exportGroups class=row></div><div class=row><button id=selectAllExport>全选</button><button id=clearAllExport>清空</button><span id=exportSelectionCount></span></div><p>可自由组合班级，选中的班级会合并到同一份签到表。节假日自动跳过，课次和日期按排课计算。</p><div class=actions><button class=primary id=generateExport>生成签到表</button></div></section><section id=weekly hidden><div class="row weekTools"><button id=exitWeek>← 返回学生管理</button><select id=scope aria-label="名单范围"><option value="all">全部学生</option><option value="active">仅在学</option></select><button id=printWeek>打印课表</button></div><div class=weekTitle><h1>双语班级每周课程与学生名单</h1><div id=weekStats></div></div><div id=weekRows></div></section><section hidden id=renewPage><div class=row><h1>续费列表</h1><button id=closeRenew>返回学生管理</button></div><p>显示剩余 2 次及以下的学员（退班除外）；退课学员也会列入续费，续费后恢复在学。</p><div id=renewRows></div></section><section hidden id=profile><button id=returnList>← 返回学生管理</button></section><section id=directory><div class=row><h1>学生管理</h1><button hidden id=uploadData>上传数据</button><button hidden id=downloadData>下载数据</button><button id=renewals>续费列表</button><button id=openWeek>每周课表</button><button id=roll class=active>课堂点名</button><button id=settings>班级设置</button><button id=create>＋ 新建班级</button><button class=primary id=add>＋ 添加学生</button></div>
 <input type=search id=search placeholder="搜索中文姓名或英文名" aria-label="搜索学生">
 <nav id=tabs></nav><div class=row><div id=count></div><select id=filter aria-label="按人员状态筛选"><option value="">全部状态</option><option>在学</option><option>退课</option><option>退班</option><option>未设置</option></select><div id=manage></div></div><section id=grid></section>
 </section>
@@ -793,9 +793,9 @@ $('back').onclick=()=>{$('attendance').hidden=true;$('directory').hidden=false;r
 
 
 
-const sessionKey='classdotname:gitee:session',limit=7200000
+const sessionKey='classdotname:github:session',limit=7200000
 let last=0,expired=false
-const persistentKey='classdotname:gitee:remembered'
+const persistentKey='classdotname:github:remembered'
 let persistent=false
 function forgetLogin(){
   try{localStorage.removeItem(persistentKey)}catch{}
@@ -853,28 +853,25 @@ document.addEventListener('visibilitychange',checkIdle)
 window.addEventListener('pageshow',checkIdle)
 $('importLocal').onclick=()=>{if(!sha&&!dirty)$('file').click()}
 let token='',sha='',dirty=false,busy=false,conflict=false,connected=false
-const repo='https://gitee.com/api/v5/repos/alan_qiankun/ClassDotName'
+const repo='https://api.github.com/repos/alanboys/dianming-data'
 const path=repo+'/contents/classbook.json'
 async function api(url,opts={}){
-  const headers={Authorization:'Bearer '+token,Accept:'application/json'}
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
   if(opts.body)headers['Content-Type']='application/json'
   const response=await fetch(url,{...opts,headers,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'})
   if(expired)throw Error('会话已结束')
   if(response.status===401)forgetLogin()
   if(!response.ok){
-    const messages={401:'Gitee 令牌无效或已过期',403:'请检查令牌的仓库权限',404:'请检查私有仓库和名册访问权限',429:'请求过于频繁，请稍后重试'}
-    throw Object.assign(Error(messages[response.status]||'Gitee '+response.status),{status:response.status})
+    const messages={401:'GitHub 令牌无效或已过期',403:'请检查令牌的仓库权限或 API 限额',404:'请检查仓库、名册文件和令牌访问权限',409:'云端版本冲突，请重新连接',422:'请求参数无效或云端版本已变化',429:'请求过于频繁，请稍后重试'}
+    throw Object.assign(Error(messages[response.status]||'GitHub '+response.status),{status:response.status})
   }
   return response.json()
 }
 async function readCloud(){
-  const info=await api(repo)
-  if(info.private!==true)throw Error('名册仓库必须为私有')
-  const file=await api(path+'?ref=master')
+  const file=await api(path+'?ref=main')
   if(!file.sha)throw Error('未取得名册版本')
   if(file.sha===sha)return {sha}
-  const blob=file.content?file:await api(repo+'/git/blobs/'+encodeURIComponent(file.sha))
-  const bytes=Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0))
+  const bytes=Uint8Array.from(atob(file.content.replace(/\n/g,'')),c=>c.charCodeAt(0))
   const value=JSON.parse(new TextDecoder().decode(bytes))
   if(!Array.isArray(value.classes)||!Array.isArray(value.students))throw Error('名册格式无效')
   const students=normalizeStudents(value.students)
@@ -883,9 +880,7 @@ async function readCloud(){
 }
 async function writeCloud(content,version){
   if(!version)throw Error('请先读取名册')
-  const info=await api(repo)
-  if(info.private!==true)throw Error('名册仓库必须为私有')
-  const body=JSON.stringify({branch:'master',message:'Update classbook',content,sha:version})
+  const body=JSON.stringify({branch:'main',message:'Update classbook',content,sha:version})
   const result=await api(path,{method:'PUT',body})
   if(!result.content?.sha)throw Error('未取得保存版本，请重新连接核对')
   return result
@@ -926,7 +921,7 @@ else{$('cloud').textContent=(dirty?'未保存，请备份并重试 ':'连接失�
 $('connect').onsubmit=async e=>{
 e.preventDefault();token=$('token').value.trim();$('token').value='';$('go').disabled=true
 try{
-if(!token||/^(github_|gh[pousr]_)/i.test(token))throw Error('请输入 Gitee 私人令牌')
+if(!token)throw Error('请输入 GitHub Personal Access Token')
 let r=await readCloud();data=r.value;sha=r.sha;connected=true;migrateClasses();dirty=dirty||!!r.statusesChanged;saveLoginChoice();if(resumeAt){last=resumeAt;resumeAt=0;if(!checkIdle())return}else remember();$('migration').hidden=!!sha
 $('login').hidden=true;document.querySelector('main').hidden=false;$('logout').hidden=false
 $('cloud').textContent=sha?'已同步':'云端为空，请导入本地备份'
@@ -965,4 +960,3 @@ if(dirty||conflict)return alert('请先处理未同步的修改。')
 $('file').click()
 }
 </script></html>
-
